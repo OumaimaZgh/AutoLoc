@@ -1,4 +1,4 @@
-package tn.esprit.autoloc.entities;
+package tn.esprit.autoloc.domain;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

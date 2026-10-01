@@ -1,4 +1,4 @@
-package tn.esprit.autoloc.entities;
+package tn.esprit.autoloc.domain;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -16,15 +16,21 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Maintenance {
+public class Client {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idMaintenance;
+    private Long idClient;
 
-    private LocalDate dateDebut;
+    private String nom;
 
-    private LocalDate dateFin;
+    private String prenom;
 
-    private String description;
+    private String email;
+
+    private String telephone;
+
+    private String numPermis;
+
+    private LocalDate dateInscription;
 }
