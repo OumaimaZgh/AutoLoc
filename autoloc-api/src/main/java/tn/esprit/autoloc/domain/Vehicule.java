@@ -5,8 +5,14 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import tn.esprit.autoloc.enums.CategorieVehicule;
+import tn.esprit.autoloc.enums.StatutVehicule;
 
-import java.math .*;@Entity
+import java.math .*;
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity
 @Table(name = "vehicule")
 @Getter
 @Setter
@@ -38,4 +44,10 @@ public class Vehicule {
     private StatutVehicule statut;
     @ManyToOne
     private Agence agence;
+
+    @OneToMany(mappedBy = "vehicule", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+    private Set<Reservation> reservations = new HashSet<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    private Set<Equipement> equipements = new HashSet<>();
 }
