@@ -11,12 +11,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.stereotype.Repository;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.enums.CategorieVehicule;
 import tn.esprit.autoloc.enums.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.service.IAgenceService;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
@@ -31,6 +33,8 @@ public class AgenceTests {
     private AgenceRepositoryMock basicAgenceRepository;
     @Autowired
     private IAgenceRepository fullAgenceRepository;
+    @Autowired
+    private IAgenceService agenceService;
 
     private void addAgence(CrudRepository<Agence, Long> crudRepository) {
 
@@ -66,6 +70,24 @@ public class AgenceTests {
         agence.setVehicules(vehicules);
 
         crudRepository.save(agence);
+    }
+
+
+
+    @Test
+    public void createAgence() {
+        Agence agence = new Agence();
+
+        agence.setAdresse("1 Rue Hedi");
+        agence.setNom("Agence Test");
+        agence.setTelephone("71585874");
+        agence.setVille("Tunis");
+
+        Agence result = agenceService.create(agence);
+
+        Assert.assertNotNull(result);
+        Assert.assertNotNull(result.getIdAgence());
+        Assert.assertEquals("Agence Test", result.getNom());
     }
 
     @Test
@@ -152,5 +174,5 @@ public class AgenceTests {
     }
 }
 
-
+@Repository
 interface AgenceRepositoryMock extends CrudRepository<Agence,Long> {}
