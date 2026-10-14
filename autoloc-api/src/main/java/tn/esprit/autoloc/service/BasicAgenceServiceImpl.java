@@ -43,7 +43,16 @@ public class BasicAgenceServiceImpl implements IAgenceService{
 
     @Override
     public Agence update(Long id, Agence agence) {
-        return null;
+        Agence agenceExistante = findById(id);
+        if (!check(agence, false)) {
+            throw new IllegalArgumentException("Agence invalide");
+        }
+        agenceExistante.setNom(agence.getNom());
+        agenceExistante.setVille(agence.getVille());
+        agenceExistante.setAdresse(agence.getAdresse());
+        agenceExistante.setTelephone(agence.getTelephone());
+        ;
+        return agenceRepository.save(agenceExistante);
     }
 
     @Override
