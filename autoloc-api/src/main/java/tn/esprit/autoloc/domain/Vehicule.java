@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence .*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -43,11 +44,13 @@ public class Vehicule {
     @Column(nullable = false, length = 20)
     private StatutVehicule statut;
     @ManyToOne
+    @JoinColumn(name = "agence_id_agence")
+    @JsonIgnore
     private Agence agence;
-
+    @JsonIgnore
     @OneToMany(mappedBy = "vehicule", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     private Set<Reservation> reservations = new HashSet<>();
-
+    @JsonIgnore
     @ManyToMany(fetch = FetchType.LAZY)
     private Set<Equipement> equipements = new HashSet<>();
 }
