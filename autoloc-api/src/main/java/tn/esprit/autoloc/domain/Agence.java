@@ -1,6 +1,6 @@
 package tn.esprit.autoloc.domain;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -28,10 +28,25 @@ public class Agence {
 
     private String telephone;
 
-    @OneToMany(mappedBy = "agence", fetch = FetchType.EAGER, cascade = CascadeType.PERSIST)
-    private Set<Vehicule> vehicules=new HashSet<>();
+    @Column(name = "effectif")
+    private Integer effectif = 0;
 
+    @OneToMany(mappedBy = "agence", fetch = FetchType.EAGER, cascade = CascadeType.PERSIST)
+    private Set<Vehicule> vehicules = new HashSet<>();
+
+    // WRITE_ONLY : lu depuis le JSON reçu (structure imbriquée), jamais renvoyé
     @OneToMany(mappedBy = "agence", fetch = FetchType.LAZY)
-    @JsonIgnore
-    private Set<Employe> employees=new HashSet<>();
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private Set<Employe> employees = new HashSet<>();
+
+    // Méthodes de symétrie (étape 10)
+    public void addEmploye(Employe e) {
+        employees.add(e);
+        e.setAgence(this);
+    }
+
+    public void removeEmploye(Employe e) {
+        employees.remove(e);
+        e.setAgence(null);
+    }
 }

@@ -1,15 +1,16 @@
-
 package tn.esprit.autoloc.service;
 
-import jakarta.transaction.Transactional;
 import org.springframework.context.annotation.Primary;
-
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
-import tn.esprit.autoloc.repository.IVehiculeRepository;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @Primary
@@ -17,13 +18,12 @@ public class AgenceServiceImpl
         extends GenericServiceImpl<Agence, Long>
         implements IAgenceService {
 
-    private final IVehiculeRepository vehiculeRepository;
+    private final IEmployeService employeService;
 
-    public AgenceServiceImpl(
-            IAgenceRepository agenceRepository,
-            IVehiculeRepository vehiculeRepository) {
+    public AgenceServiceImpl(IAgenceRepository agenceRepository,
+                             IEmployeService employeService) {
         super(agenceRepository);
-        this.vehiculeRepository = vehiculeRepository;
+        this.employeService = employeService;
     }
 
     @Override
@@ -57,13 +57,9 @@ public class AgenceServiceImpl
                 && !agence.getTelephone().trim().isEmpty();
     }
 
-
-
     @Override
     @Transactional
     public void deleteById(Long id) {
-
-
         Agence agence = repository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Agence", String.valueOf(id))
@@ -73,14 +69,12 @@ public class AgenceServiceImpl
             for (Vehicule vehicule : agence.getVehicules()) {
                 vehicule.setAgence(null);
             }
-
             agence.getVehicules().clear();
         }
 
         repository.delete(agence);
         repository.flush();
     }
-
 
     @Override
     public boolean hasVehicules(Long id) {
@@ -91,5 +85,23 @@ public class AgenceServiceImpl
 
         return agence.getVehicules() != null
                 && !agence.getVehicules().isEmpty();
+    }
+
+    @Override
+    @Transactional   // étape 17 : tout ou rien (rollback si un employé est invalide)
+    public Agence ajouterEmployes(Long idAgence, Agence agenceAvecEmployes) {
+        // 1. mettre à jour d'abord l'agence
+        Agence agence = update(idAgence, agenceAvecEmployes);
+
+        // 2. insérer les employés via le service des employés
+        List<Employe> nouveaux = new ArrayList<>(agenceAvecEmployes.getEmployees());
+        for (Employe e : nouveaux) {
+            agence.addEmploye(e);        // relation symétrique
+            employeService.create(e);
+        }
+
+        // 3. mettre à jour l'effectif
+        agence.setEffectif(agence.getEmployees().size());
+        return repository.save(agence);
     }
 }

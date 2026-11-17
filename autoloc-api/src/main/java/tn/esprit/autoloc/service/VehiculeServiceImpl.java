@@ -1,12 +1,33 @@
 package tn.esprit.autoloc.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.calcul.OffreStrategy;
+import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
+import java.util.Map;
+
 @Service
-public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long>{
-    public VehiculeServiceImpl(IVehiculeRepository repository) { super(repository); }
+public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> implements IVehiculeService {
+
+    private final Map<String, OffreStrategy> strategies;
+    private final IAgenceRepository agenceRepository;
+    private final IEquipementService equipementService;
+
+    public VehiculeServiceImpl(IVehiculeRepository repository,
+                               Map<String, OffreStrategy> strategies,
+                               IAgenceRepository agenceRepository,
+                               IEquipementService equipementService) {
+        super(repository);
+        this.strategies = strategies;
+        this.agenceRepository = agenceRepository;
+        this.equipementService = equipementService;
+    }
 
     @Override protected String getEntityName() { return "Vehicule"; }
     @Override protected Long getId(Vehicule e) { return e.getIdVehicule(); }
@@ -28,5 +49,37 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long>{
                 && e.getCategorie() != null && e.getStatut() != null
                 && e.getTarifJournalier() != null
                 && e.getTarifJournalier().signum() > 0;
+    }
+
+    @Override
+    public double calculTarif(Vehicule vehicule, int nbJours, VehiculeOffre offre) {
+        OffreStrategy strategy = strategies.get(offre.name());
+        if (strategy == null) {
+            throw new IllegalArgumentException("Offre non supportée : " + offre);
+        }
+        return strategy.calculer(vehicule.getTarifJournalier().doubleValue(), nbJours);
+    }
+
+    // ===== Chapitre 9 : affectation / désaffectation =====
+
+    @Override
+    @Transactional
+    public void desaffecter(Long idVehicule) {
+        findById(idVehicule).setAgence(null);   // dirty checking : pas de save()
+    }
+
+    @Override
+    @Transactional
+    public void affecterAgence(Long idVehicule, Long idAgence) {
+        Agence agence = agenceRepository.findById(idAgence)
+                .orElseThrow(() -> new ResourceNotFoundException("Agence", String.valueOf(idAgence)));
+        findById(idVehicule).setAgence(agence);
+    }
+
+    @Override
+    @Transactional
+    public void affecterEquipement(Long idVehicule, Long idEquipement) {
+        findById(idVehicule).getEquipements()
+                .add(equipementService.findById(idEquipement));
     }
 }

@@ -8,10 +8,13 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.service.IAgenceService;
+import tn.esprit.autoloc.service.ISimulationService;
 
 import java.util.List;
 
@@ -25,6 +28,7 @@ import java.util.List;
 public class AgenceController {
 
     private final IAgenceService agenceService;
+    private final ISimulationService iSimulationService;
 
     @Operation(
             summary = "Lister toutes les agences",
@@ -105,5 +109,22 @@ public class AgenceController {
             @Parameter(description = "Identifiant de l'agence à supprimer", example = "1", required = true)
             @PathVariable Long id) {
         agenceService.deleteById(id);
+    }
+
+    @GetMapping("/{id}/simuler")
+    public ResponseEntity<String> simuler(
+            @PathVariable Long id,
+            @RequestParam int nbjours,
+            @RequestParam VehiculeOffre offre) {
+
+        Agence agence = agenceService.findById(id);
+
+        return ResponseEntity.ok(
+                iSimulationService.simuler(agence, nbjours, offre)
+        );
+    }
+    @PutMapping("/{id}/employes")
+    public Agence ajouterEmployes(@PathVariable Long id, @RequestBody Agence agence) {
+        return agenceService.ajouterEmployes(id, agence);
     }
 }
