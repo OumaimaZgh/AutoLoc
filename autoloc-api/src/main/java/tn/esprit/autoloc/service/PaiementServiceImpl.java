@@ -1,9 +1,6 @@
 package tn.esprit.autoloc.service;
-
 import org.springframework.stereotype.Service;
-import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.domain.Paiement;
-import tn.esprit.autoloc.repository.IContratRepository;
 import tn.esprit.autoloc.repository.IPaiementRepository;
 @Service
 public class PaiementServiceImpl extends GenericServiceImpl<Paiement, Long> implements IPaiementService {

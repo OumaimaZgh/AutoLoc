@@ -2,7 +2,6 @@ package tn.esprit.autoloc.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 
@@ -30,10 +29,10 @@ public class EmployeController {
     }
 
     @Operation(summary = "Rechercher un employé par ID")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Employé trouvé"),
+
+            @ApiResponse(responseCode = "200", description = "Employé trouvé")
             @ApiResponse(responseCode = "404", description = "Employé introuvable")
-    })
+
     @GetMapping("/{id}")
     public Employe findById(
             @Parameter(description = "Identifiant de l'employé", example = "1")
@@ -42,10 +41,10 @@ public class EmployeController {
     }
 
     @Operation(summary = "Créer un employé")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Employé créé"),
+
+            @ApiResponse(responseCode = "201", description = "Employé créé")
             @ApiResponse(responseCode = "400", description = "Données invalides")
-    })
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Employe create(
@@ -55,10 +54,10 @@ public class EmployeController {
     }
 
     @Operation(summary = "Modifier un employé")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Employé modifié"),
+
+            @ApiResponse(responseCode = "200", description = "Employé modifié")
             @ApiResponse(responseCode = "404", description = "Employé introuvable")
-    })
+
     @PutMapping("/{id}")
     public Employe update(
             @Parameter(description = "Identifiant de l'employé", example = "1")
@@ -69,10 +68,10 @@ public class EmployeController {
     }
 
     @Operation(summary = "Supprimer un employé")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Employé supprimé"),
+
+            @ApiResponse(responseCode = "204", description = "Employé supprimé")
             @ApiResponse(responseCode = "404", description = "Employé introuvable")
-    })
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(

@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.autolocapi;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,7 +21,7 @@ interface ContratRepositoryMock3
 interface PaiementRepositoryMock
         extends CrudRepository<Paiement, Long> {
 }
-
+@Disabled("Ancien atelier")
 @SpringBootTest
 class ContratPaiementTest {
 

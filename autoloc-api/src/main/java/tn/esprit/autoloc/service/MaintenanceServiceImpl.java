@@ -1,11 +1,8 @@
 package tn.esprit.autoloc.service;
-
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Maintenance;
-import tn.esprit.autoloc.domain.Paiement;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IMaintenanceRepository;
-import tn.esprit.autoloc.repository.IPaiementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 @Service

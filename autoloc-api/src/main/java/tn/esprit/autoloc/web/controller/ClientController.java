@@ -2,7 +2,6 @@ package tn.esprit.autoloc.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 
@@ -32,10 +31,9 @@ public class ClientController {
 
     @Operation(summary = "Rechercher un client",
             description = "Récupère un client par son identifiant.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Client trouvé"),
-            @ApiResponse(responseCode = "404", description = "Client introuvable")
-    })
+    @ApiResponse(responseCode = "200", description = "Client trouvé")
+    @ApiResponse(responseCode = "404", description = "Client introuvable")
+
     @GetMapping("/{id}")
     public Client findById(
             @Parameter(description = "Identifiant du client", example = "1")
@@ -45,10 +43,10 @@ public class ClientController {
 
     @Operation(summary = "Créer un client",
             description = "Ajoute un nouveau client.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Client créé"),
+
+            @ApiResponse(responseCode = "201", description = "Client créé")
             @ApiResponse(responseCode = "400", description = "Données invalides")
-    })
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Client create(
@@ -59,10 +57,9 @@ public class ClientController {
 
     @Operation(summary = "Modifier un client",
             description = "Met à jour un client existant.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Client modifié"),
+            @ApiResponse(responseCode = "200", description = "Client modifié")
             @ApiResponse(responseCode = "404", description = "Client introuvable")
-    })
+
     @PutMapping("/{id}")
     public Client update(
             @Parameter(description = "Identifiant du client", example = "1")
@@ -74,10 +71,10 @@ public class ClientController {
 
     @Operation(summary = "Supprimer un client",
             description = "Supprime un client par son identifiant.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Client supprimé"),
+
+            @ApiResponse(responseCode = "204", description = "Client supprimé")
             @ApiResponse(responseCode = "404", description = "Client introuvable")
-    })
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(

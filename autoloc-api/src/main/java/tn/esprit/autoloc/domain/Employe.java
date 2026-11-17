@@ -3,7 +3,7 @@ package tn.esprit.autoloc.domain;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.ToString;
+
 import tn.esprit.autoloc.enums.RoleEmploye;
 
 @Entity

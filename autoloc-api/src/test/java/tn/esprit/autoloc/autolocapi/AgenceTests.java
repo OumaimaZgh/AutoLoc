@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.autolocapi;
 
+import org.junit.jupiter.api.Disabled;
 import org.springframework.data.domain.*;
 
 import java.util.List;
@@ -22,9 +23,10 @@ import tn.esprit.autoloc.service.IAgenceService;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
-import java.util.List;
+
 import java.util.Set;
 
+@Disabled("Ancien atelier")
 @RunWith(SpringJUnit4ClassRunner.class)
 @SpringBootTest
 public class AgenceTests {

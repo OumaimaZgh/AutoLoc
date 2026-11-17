@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.autolocapi;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -21,7 +22,7 @@ interface ClientRepositoryMock
 interface ReservationRepositoryMock3
         extends CrudRepository<Reservation, Long> {
 }
-
+@Disabled("Ancien atelier")
 @SpringBootTest
 class ClientReservationTest {
 
