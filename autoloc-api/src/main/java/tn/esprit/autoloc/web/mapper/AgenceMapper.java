@@ -14,8 +14,9 @@ public interface AgenceMapper {
 
     @Mapping(target = "effectif", ignore = true)
     @Mapping(target = "vehicules", ignore = true)
-    @Mapping(target = "employees", defaultExpression = "java(new java.util.HashSet<>())")
     Agence toEntity(AgenceDto dto);
 
     List<AgenceDto> toDtoList(List<Agence> agences);
+
+    List<Agence> toEntityList(List<AgenceDto> dtos);
 }
