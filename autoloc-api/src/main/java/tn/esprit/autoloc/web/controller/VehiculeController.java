@@ -4,11 +4,15 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
 import tn.esprit.autoloc.web.dto.VehiculeDto;
 import tn.esprit.autoloc.web.mapper.VehiculeMapper;
-
+import java.math.BigDecimal;
 import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController
 @RequestMapping("/vehicules")
@@ -17,6 +21,7 @@ public class VehiculeController {
 
     private final IVehiculeService service;
     private final VehiculeMapper mapper;
+    private final IVehiculeService vehiculeService;
 
     @GetMapping
     public List<VehiculeDto> findAll() {
@@ -61,5 +66,12 @@ public class VehiculeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void affecterEquipement(@PathVariable Long idVehicule, @PathVariable Long idEquipement) {
         service.affecterEquipement(idVehicule, idEquipement);
+    }
+
+    @GetMapping("/tarif-min")
+    public List<Vehicule> findByTarifMin(
+            @RequestParam BigDecimal tarifMin) {
+
+        return vehiculeService.findByTarifMin(tarifMin);
     }
 }

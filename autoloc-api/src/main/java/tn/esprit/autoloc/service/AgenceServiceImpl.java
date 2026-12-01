@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.MultipleChoicesException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
@@ -24,6 +25,10 @@ public class AgenceServiceImpl
                              IEmployeService employeService) {
         super(agenceRepository);
         this.employeService = employeService;
+    }
+
+    private IAgenceRepository getAgenceRepository() {
+        return (IAgenceRepository) repository;
     }
 
     @Override
@@ -103,5 +108,23 @@ public class AgenceServiceImpl
         // 3. mettre à jour l'effectif
         agence.setEffectif(agence.getEmployees().size());
         return repository.save(agence);
+    }
+
+    @Override
+    public Agence findByNom(String nom) {
+        var list =getAgenceRepository().findByNom(nom);
+        if (list.isEmpty()) {
+            throw new ResourceNotFoundException(getEntityName(),"nom", nom);
+        }
+        if (list.size() > 1) {
+            throw new MultipleChoicesException(getEntityName(),"nom", nom);
+        }
+        return list.get(0);
+    }
+
+    @Override
+    public List<Agence> findByAdresse(String adresse) {
+        return getAgenceRepository().findByAdresse(adresse);
+
     }
 }

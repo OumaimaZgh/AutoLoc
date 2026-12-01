@@ -96,4 +96,15 @@ public class AgenceController {
     public AgenceDto ajouterEmployes(@PathVariable Long id, @Valid @RequestBody AgenceDto dto) {
         return mapper.toDto(agenceService.ajouterEmployes(id, mapper.toEntity(dto)));
     }
+
+
+    @PostMapping("/findByNom")
+    public AgenceDto findByNom(@RequestParam String nom) {
+        return mapper.toDto(agenceService.findByNom(nom));
+    }
+
+    @PostMapping("/findByAdresse")
+    public List<AgenceDto>create(@RequestParam String adresse) {
+        return mapper.toDtoList(agenceService.findByAdresse(adresse));
+    }
 }

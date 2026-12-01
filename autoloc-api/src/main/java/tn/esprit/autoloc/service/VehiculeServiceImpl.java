@@ -10,6 +10,8 @@ import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -81,5 +83,11 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
     public void affecterEquipement(Long idVehicule, Long idEquipement) {
         findById(idVehicule).getEquipements()
                 .add(equipementService.findById(idEquipement));
+    }
+
+    @Override
+    public List<Vehicule> findByTarifMin(BigDecimal tarifMin) {
+        return ((IVehiculeRepository) repository)
+                .findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarifMin);
     }
 }

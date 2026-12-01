@@ -12,9 +12,10 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 import java.util.ArrayList;
 import java.util.List;
 
+
 @Service
 @RequiredArgsConstructor
-public class BasicAgenceServiceImpl implements IAgenceService {
+public class BasicAgenceServiceImpl implements IAgenceService{
 
     private final IAgenceRepository agenceRepository;
     private final IEmployeService employeService;
@@ -86,4 +87,16 @@ public class BasicAgenceServiceImpl implements IAgenceService {
         agence.setEffectif(agence.getEmployees().size());
         return agenceRepository.save(agence);
     }
+
+    @Override
+    public Agence findByNom(String nom) {
+        return null;
+    }
+
+    @Override
+    public List<Agence> findByAdresse(String adresse) {
+        return null;
+    }
+
+
 }
