@@ -6,11 +6,16 @@ import tn.esprit.autoloc.calcul.OffreStrategy;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.enums.CategorieVehicule;
+import tn.esprit.autoloc.enums.StatutVehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -29,6 +34,10 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
         this.strategies = strategies;
         this.agenceRepository = agenceRepository;
         this.equipementService = equipementService;
+    }
+
+    private IVehiculeRepository getVehiculeRepository() {
+        return (IVehiculeRepository) repository;
     }
 
     @Override protected String getEntityName() { return "Vehicule"; }
@@ -85,9 +94,49 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
                 .add(equipementService.findById(idEquipement));
     }
 
+    // ===== Chapitre 11 : mots-clés JPA et JPQL =====
+
     @Override
     public List<Vehicule> findByTarifMin(BigDecimal tarifMin) {
-        return ((IVehiculeRepository) repository)
+        return getVehiculeRepository()
                 .findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarifMin);
+    }
+
+    @Override
+    public Vehicule findByImmatriculationJpql(String immatriculation) {
+        return getVehiculeRepository().chercherParImmatriculation(immatriculation)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        getEntityName(), "immatriculation", immatriculation));
+    }
+
+    @Override
+    public List<Vehicule> findByEffectifAgenceMin(int effectif) {
+        return getVehiculeRepository().chercherParEffectifAgence(effectif);
+    }
+
+    @Override
+    public List<String> findMarques() {
+        return getVehiculeRepository().listerMarques();
+    }
+
+    @Override
+    public List<Vehicule> findTarifSuperieurMoyenne() {
+        return getVehiculeRepository().chercherTarifSuperieurMoyenne();
+    }
+
+    // Étape 16 : véhicule par défaut, avec la date en cours dans l'immatriculation
+    @Override
+    public Vehicule ajouterVehiculeParDefaut() {
+        String date = LocalDateTime.now(ZoneId.of("Africa/Tunis"))
+                .format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+
+        Vehicule vehicule = new Vehicule();
+        vehicule.setImmatriculation("DEF-" + date);
+        vehicule.setMarque("Defaut");
+        vehicule.setModele("Defaut");
+        vehicule.setCategorie(CategorieVehicule.CITADINE);
+        vehicule.setTarifJournalier(BigDecimal.valueOf(50));
+        vehicule.setStatut(StatutVehicule.DISPONIBLE);
+        return create(vehicule);
     }
 }

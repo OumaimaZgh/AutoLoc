@@ -1,4 +1,3 @@
-
 package tn.esprit.autoloc.service;
 
 import lombok.RequiredArgsConstructor;
@@ -13,7 +12,6 @@ public abstract class GenericServiceImpl<T, I>
 
     protected final JpaRepository<T, I> repository;
 
-    // Méthodes abstraites spécifiques à chaque entité
     protected abstract String getEntityName();
 
     protected abstract I getId(T entity);
@@ -23,64 +21,43 @@ public abstract class GenericServiceImpl<T, I>
     @Override
     public abstract boolean check(T entity, boolean isNew);
 
-    // Créer une entité
     @Override
     public T create(T entity) {
         if (getId(entity) != null) {
-            throw new IllegalArgumentException(
-                    getEntityName() + " possède déjà un identifiant"
-            );
+            throw new IllegalArgumentException(getEntityName() + " possède déjà un identifiant");
         }
-
         if (!check(entity, true)) {
-            throw new IllegalArgumentException(
-                    getEntityName() + " invalide"
-            );
+            throw new IllegalArgumentException(getEntityName() + " invalide");
         }
-
         return repository.save(entity);
     }
 
-    // Rechercher une entité par son identifiant
     @Override
     public T findById(I id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        getEntityName(), String.valueOf(id)
-                ));
+                .orElseThrow(() -> new ResourceNotFoundException(getEntityName(), String.valueOf(id)));
     }
 
-    // Récupérer toutes les entités
     @Override
     public List<T> findAll() {
         return repository.findAll();
     }
 
-    // Modifier une entité existante
     @Override
     public T update(I id, T entity) {
         T existing = findById(id);
-
         if (!check(entity, false)) {
-            throw new IllegalArgumentException(
-                    getEntityName() + " invalide"
-            );
+            throw new IllegalArgumentException(getEntityName() + " invalide");
         }
-
         setFields(entity, existing);
-
         return repository.save(existing);
     }
 
-    // Supprimer une entité
     @Override
     public void deleteById(I id) {
         if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException(
-                    getEntityName(), String.valueOf(id)
-            );
+            throw new ResourceNotFoundException(getEntityName(), String.valueOf(id));
         }
-
         repository.deleteById(id);
     }
 }

@@ -74,4 +74,33 @@ public class VehiculeController {
 
         return vehiculeService.findByTarifMin(tarifMin);
     }
+
+    @GetMapping("/par-immatriculation")
+    public VehiculeDto parImmatriculation(@RequestParam String immatriculation) {
+        return mapper.toDto(service.findByImmatriculationJpql(immatriculation));
+    }
+
+    @GetMapping("/effectif-agence")
+    public List<VehiculeDto> parEffectifAgence(@RequestParam int min) {
+        return mapper.toDtoList(service.findByEffectifAgenceMin(min));
+    }
+
+    @GetMapping("/marques")
+    public List<String> marques() {
+        return service.findMarques();
+    }
+
+    @GetMapping("/tarif-superieur-moyenne")
+    public List<VehiculeDto> tarifSuperieurMoyenne() {
+        return mapper.toDtoList(service.findTarifSuperieurMoyenne());
+    }
+
+    @PostMapping("/defaut")
+    @ResponseStatus(HttpStatus.CREATED)
+    public VehiculeDto ajouterParDefaut() {
+        return mapper.toDto(service.ajouterVehiculeParDefaut());
+    }
+
+
+
 }

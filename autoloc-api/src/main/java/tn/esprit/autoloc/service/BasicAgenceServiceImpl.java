@@ -11,6 +11,7 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 
 import java.util.ArrayList;
 import java.util.List;
+import tn.esprit.autoloc.repository.AgenceNbVehicules;
 
 
 @Service
@@ -97,6 +98,9 @@ public class BasicAgenceServiceImpl implements IAgenceService{
     public List<Agence> findByAdresse(String adresse) {
         return null;
     }
-
+    @Override
+    public List<AgenceNbVehicules> compterVehiculesParAgence() {
+        return agenceRepository.compterVehiculesParAgence();
+    }
 
 }

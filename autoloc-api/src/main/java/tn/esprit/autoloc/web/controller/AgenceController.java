@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.repository.AgenceNbVehicules;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.service.ISimulationService;
 import tn.esprit.autoloc.web.dto.AgenceDto;
@@ -106,5 +107,10 @@ public class AgenceController {
     @PostMapping("/findByAdresse")
     public List<AgenceDto>create(@RequestParam String adresse) {
         return mapper.toDtoList(agenceService.findByAdresse(adresse));
+    }
+
+    @GetMapping("/nb-vehicules")
+    public List<AgenceNbVehicules> nbVehicules() {
+        return agenceService.compterVehiculesParAgence();
     }
 }

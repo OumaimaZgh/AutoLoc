@@ -70,4 +70,9 @@ public class ContratController {
             @PathVariable Long id) {
         service.deleteById(id);
     }
+
+    @GetMapping("/annee-courante")
+    public List<ContratDto> anneeCourante() {
+        return mapper.toDtoList(service.findSignesAnneeCourante());
+    }
 }
