@@ -31,6 +31,8 @@ public class AgenceDto {
 
     private Integer effectif;
 
+    private Long nbEmployes;
+
     @Valid
     private List<EmployeDto> employees;
 

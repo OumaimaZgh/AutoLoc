@@ -13,4 +13,6 @@ public interface IAgenceService
     Agence findByNom(String nom);
     List<Agence> findByAdresse(String adresse);
     List<AgenceNbVehicules> compterVehiculesParAgence();
+    void checkEffectif();
+
 }

@@ -1,106 +1,157 @@
-package tn.esprit.autoloc.service;
 
-import lombok.RequiredArgsConstructor;
+package tn.esprit.autoloc.service;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
+import tn.esprit.autoloc.exception.MultipleChoicesException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.AgenceNbEmployes;
+import tn.esprit.autoloc.repository.AgenceNbVehicules;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
 import java.util.ArrayList;
 import java.util.List;
-import tn.esprit.autoloc.repository.AgenceNbVehicules;
-
 
 @Service
-@RequiredArgsConstructor
-public class BasicAgenceServiceImpl implements IAgenceService{
+@Slf4j
+public class BasicAgenceServiceImpl
+        extends GenericServiceImpl<Agence, Long>
+        implements IAgenceService {
 
-    private final IAgenceRepository agenceRepository;
+    private static final String ENTITY_NAME = "Agence";
+
     private final IEmployeService employeService;
+
+    public BasicAgenceServiceImpl(
+            IAgenceRepository agenceRepository,
+            IEmployeService employeService) {
+
+        super(agenceRepository);
+        this.employeService = employeService;
+    }
+
+    private IAgenceRepository getAgenceRepository() {
+        return (IAgenceRepository) repository;
+    }
+
+    @Override
+    protected String getEntityName() {
+        return ENTITY_NAME;
+    }
+
+    @Override
+    protected Long getId(Agence agence) {
+        return agence.getIdAgence();
+    }
+
+    @Override
+    protected void setFields(Agence source, Agence target) {
+        target.setNom(source.getNom());
+        target.setVille(source.getVille());
+        target.setAdresse(source.getAdresse());
+        target.setTelephone(source.getTelephone());
+    }
 
     @Override
     public boolean check(Agence agence, boolean isNew) {
-        return Utils.isNotEmpty(agence.getNom()) && Utils.isNotEmpty(agence.getTelephone());
-    }
-
-    @Override
-    public Agence create(Agence agence) {
-        if (agence.getIdAgence() != null) {
-            throw new IllegalArgumentException("identifiant non null!!!!");
-        }
-        if (!check(agence, true)) {
-            throw new IllegalArgumentException("certains champs sont invalides !!!!");
-        }
-        return agenceRepository.save(agence);
-    }
-
-    @Override
-    public Agence findById(Long id) {
-        return agenceRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Agence", id.toString()));
-    }
-
-    @Override
-    public List<Agence> findAll() {
-        return agenceRepository.findAll();
-    }
-
-    @Override
-    public Agence update(Long id, Agence agence) {
-        Agence agenceExistante = findById(id);
-        if (!check(agence, false)) {
-            throw new IllegalArgumentException("Agence invalide");
-        }
-        agenceExistante.setNom(agence.getNom());
-        agenceExistante.setVille(agence.getVille());
-        agenceExistante.setAdresse(agence.getAdresse());
-        agenceExistante.setTelephone(agence.getTelephone());
-        return agenceRepository.save(agenceExistante);
-    }
-
-    @Override
-    public void deleteById(Long id) {
-        if (!agenceRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Agence", id.toString());
-        }
-        agenceRepository.deleteById(id);
+        return agence != null
+                && agence.getNom() != null
+                && !agence.getNom().isBlank()
+                && agence.getVille() != null
+                && !agence.getVille().isBlank()
+                && agence.getAdresse() != null
+                && !agence.getAdresse().isBlank()
+                && agence.getTelephone() != null
+                && !agence.getTelephone().isBlank();
     }
 
     @Override
     public boolean hasVehicules(Long id) {
-        return false;
+        Agence agence = findById(id);
+
+        return agence.getVehicules() != null
+                && !agence.getVehicules().isEmpty();
     }
 
     @Override
     @Transactional
-    public Agence ajouterEmployes(Long idAgence, Agence agenceAvecEmployes) {
+    public Agence ajouterEmployes(
+            Long idAgence,
+            Agence agenceAvecEmployes) {
+
         Agence agence = update(idAgence, agenceAvecEmployes);
 
-        List<Employe> nouveaux = new ArrayList<>(agenceAvecEmployes.getEmployees());
-        for (Employe e : nouveaux) {
-            agence.addEmploye(e);
-            employeService.create(e);
+        List<Employe> nouveaux =
+                agenceAvecEmployes.getEmployees() == null
+                        ? new ArrayList<>()
+                        : new ArrayList<>(agenceAvecEmployes.getEmployees());
+
+        for (Employe employe : nouveaux) {
+            agence.addEmploye(employe);
+            employeService.create(employe);
         }
 
         agence.setEffectif(agence.getEmployees().size());
-        return agenceRepository.save(agence);
+
+        return repository.save(agence);
     }
 
     @Override
     public Agence findByNom(String nom) {
-        return null;
+
+        List<Agence> agences = getAgenceRepository().findByNom(nom);
+
+        if (agences.isEmpty()) {
+            throw new ResourceNotFoundException(
+                    ENTITY_NAME, "nom", nom
+            );
+        }
+
+        if (agences.size() > 1) {
+            throw new MultipleChoicesException(
+                    ENTITY_NAME, "nom", nom
+            );
+        }
+
+        return agences.get(0);
     }
 
     @Override
     public List<Agence> findByAdresse(String adresse) {
-        return null;
-    }
-    @Override
-    public List<AgenceNbVehicules> compterVehiculesParAgence() {
-        return agenceRepository.compterVehiculesParAgence();
+        return getAgenceRepository()
+                .findByAdresseContainingIgnoreCase(adresse);
     }
 
+    @Override
+    public List<AgenceNbVehicules> compterVehiculesParAgence() {
+        return getAgenceRepository().compterVehiculesParAgence();
+    }
+
+    @Override
+    public void checkEffectif() {
+
+        List<AgenceNbEmployes> agences =
+                getAgenceRepository().compterEmployesParAgence();
+
+        for (AgenceNbEmployes agence : agences) {
+
+            int effectif = agence.effectif() == null
+                    ? 0
+                    : agence.effectif();
+
+            long nbEmployes = agence.nbEmployes();
+
+            if (effectif != nbEmployes) {
+                log.warn(
+                        "Incohérence agence {} ({}) : effectif = {}, employés réels = {}",
+                        agence.idAgence(),
+                        agence.nom(),
+                        effectif,
+                        nbEmployes
+                );
+            }
+        }
+    }
 }

@@ -64,7 +64,7 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
 
     @Override
     public double calculTarif(Vehicule vehicule, int nbJours, VehiculeOffre offre) {
-        OffreStrategy strategy = strategies.get(offre.name());
+        OffreStrategy strategy = strategies.get(offre.getBeanName());
         if (strategy == null) {
             throw new IllegalArgumentException("Offre non supportée : " + offre);
         }

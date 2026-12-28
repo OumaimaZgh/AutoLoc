@@ -18,8 +18,6 @@ public abstract class GenericServiceImpl<T, I>
 
     protected abstract void setFields(T source, T target);
 
-    @Override
-    public abstract boolean check(T entity, boolean isNew);
 
     @Override
     public T create(T entity) {
@@ -60,4 +58,5 @@ public abstract class GenericServiceImpl<T, I>
         }
         repository.deleteById(id);
     }
+
 }

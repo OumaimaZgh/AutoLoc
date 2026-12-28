@@ -7,12 +7,21 @@ import tn.esprit.autoloc.domain.Agence;
 import java.util.List;
 
 public interface IAgenceRepository extends JpaRepository<Agence, Long> {
+
     List<Agence> findByNom(String nom);
 
     List<Agence> findByAdresseContainingIgnoreCase(String adresse);
 
-    // Étape 15 : agences avec leur nombre de véhicules (0 si aucun)
-    @Query("select new tn.esprit.autoloc.repository.AgenceNbVehicules(a.idAgence, a.nom, count(v)) "
-            + "from Agence a left join a.vehicules v group by a.idAgence, a.nom")
+    // Compter les véhicules par agence
+    @Query("SELECT new tn.esprit.autoloc.repository.AgenceNbVehicules(" +
+            "a.idAgence, a.nom, COUNT(v)) " +
+            "FROM Agence a LEFT JOIN a.vehicules v " +
+            "GROUP BY a.idAgence, a.nom")
     List<AgenceNbVehicules> compterVehiculesParAgence();
+
+    @Query("SELECT new tn.esprit.autoloc.repository.AgenceNbEmployes(" +
+            "a.idAgence, a.nom, a.effectif, COUNT(e)) " +
+            "FROM Agence a LEFT JOIN a.employees e " +
+            "GROUP BY a.idAgence, a.nom, a.effectif")
+    List<AgenceNbEmployes> compterEmployesParAgence();
 }

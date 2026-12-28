@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    private static final ZoneId TUNIS_ZONE = ZoneId.of("Africa/Tunis");
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleResourceNotFound(
@@ -24,7 +25,7 @@ public class GlobalExceptionHandler {
             HttpServletRequest request) {
 
         ErrorResponse error = new ErrorResponse(
-                LocalDateTime.now(ZoneId.of("Africa/Tunis")),
+                LocalDateTime.now(TUNIS_ZONE),
                 HttpStatus.NOT_FOUND.value(),
                 "Not Found",
                 ex.getMessage(),
@@ -40,7 +41,7 @@ public class GlobalExceptionHandler {
             HttpServletRequest request) {
 
         ErrorResponse error = new ErrorResponse(
-                LocalDateTime.now(ZoneId.of("Africa/Tunis")),
+                LocalDateTime.now(TUNIS_ZONE),
                 HttpStatus.MULTIPLE_CHOICES.value(),
                 "Multiple choices",
                 ex.getMessage(),
@@ -60,7 +61,7 @@ public class GlobalExceptionHandler {
                 .collect(Collectors.joining(" ; "));
 
         ErrorResponse error = new ErrorResponse(
-                LocalDateTime.now(ZoneId.of("Africa/Tunis")),
+                LocalDateTime.now(TUNIS_ZONE),
                 HttpStatus.BAD_REQUEST.value(),
                 "Bad Request",
                 message,
@@ -75,7 +76,7 @@ public class GlobalExceptionHandler {
             HttpServletRequest request) {
 
         ErrorResponse error = new ErrorResponse(
-                LocalDateTime.now(ZoneId.of("Africa/Tunis")),
+                LocalDateTime.now(TUNIS_ZONE),
                 HttpStatus.BAD_REQUEST.value(),
                 "Bad Request",
                 ex.getMessage(),
@@ -92,7 +93,7 @@ public class GlobalExceptionHandler {
         log.error("Erreur sur {}", request.getRequestURI(), ex);   // <- ajoute cette ligne
 
         ErrorResponse error = new ErrorResponse(
-                LocalDateTime.now(ZoneId.of("Africa/Tunis")),
+                LocalDateTime.now(TUNIS_ZONE),
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
                 "Internal Server Error",
                 "Une erreur interne est survenue.",
